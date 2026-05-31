@@ -14,4 +14,12 @@ return {
     'echasnovski/mini.pick', -- optional
     'folke/snacks.nvim', -- optional
   },
+  config = function()
+    local neogit = require 'neogit'
+
+    vim.keymap.set('n', '<leader>ng', function()
+      -- open with split kind
+      neogit.open { kind = 'split' }
+    end)
+  end,
 }
