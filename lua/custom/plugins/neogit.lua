@@ -7,6 +7,7 @@ return {
   dependencies = {
     'nvim-lua/plenary.nvim', -- required
     'sindrets/diffview.nvim', -- optional - Diff integration
+    'lewis6991/gitsigns.nvim', -- for blame usage
 
     -- Only one of these is needed.
     'nvim-telescope/telescope.nvim', -- optional
@@ -16,10 +17,23 @@ return {
   },
   config = function()
     local neogit = require 'neogit'
+    local gitsigns = require 'gitsigns'
+    local diffview = require 'diffview'
 
     vim.keymap.set('n', '<leader>ng', function()
-      -- open with split kind
-      neogit.open { kind = 'split' }
-    end)
+      neogit.open { kind = 'floating' }
+    end, { desc = 'Neo Git' })
+
+    vim.keymap.set('n', '<leader>gb', function()
+      gitsigns.blame()
+    end, { desc = 'Git Blame' })
+
+    vim.keymap.set('n', '<leader>dvo', function()
+      diffview.open { args = {} }
+    end, { desc = 'Diffview Open' })
+
+    vim.keymap.set('n', '<leader>dvc', function()
+      diffview.close()
+    end, { desc = 'Diffview Close' })
   end,
 }

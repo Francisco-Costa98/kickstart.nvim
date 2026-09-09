@@ -606,7 +606,6 @@ require('lazy').setup({
         -- But for many setups, the LSP (`ts_ls`) will work just fine
         ts_ls = {},
         --
-        prettier = {},
         eslint = {
           codeAction = {
             disableRuleComment = {
@@ -720,8 +719,38 @@ require('lazy').setup({
           }
         end
       end,
+      formatters = {
+        prettier = {
+          condition = function(_, ctx)
+            -- Search upward from the file for a Prettier config, stopping at $HOME.
+            -- Using `stop = getcwd()` excluded the cwd itself, so a project-root
+            -- `.prettierrc` was missed when nvim was launched from the project root —
+            -- causing a silent fallback to LSP formatting (tsserver) that disagrees with
+            -- the project's Prettier. Stopping at HOME finds project/workspace configs
+            -- (which live under ~) without picking up a global ~/.prettierrc.
+            return vim.fs.find({
+              '.prettierrc',
+              '.prettierrc.json',
+              '.prettierrc.yml',
+              '.prettierrc.yaml',
+              '.prettierrc.js',
+              '.prettierrc.cjs',
+              '.prettierrc.mjs',
+              'prettier.config.js',
+              'prettier.config.cjs',
+              'prettier.config.mjs',
+              'prettier.config.ts',
+            }, { path = ctx.filename, upward = true, stop = vim.env.HOME })[1] ~= nil
+          end,
+        },
+      },
       formatters_by_ft = {
         lua = { 'stylua' },
+        javascript = { 'prettier' },
+        javascriptreact = { 'prettier' },
+        typescript = { 'prettier' },
+        typescriptreact = { 'prettier' },
+        json = { 'prettier' },
         -- Conform can also run multiple formatters sequentially
         -- python = { "isort", "black" },
         --
